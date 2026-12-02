@@ -61,7 +61,7 @@
                 v-for="(item, index) in filteredCategoryItems"
                 :key="index"
                 :title="truncateText(item.category, 20)"
-                :subtitle="`Assets: ${item.assetCount} | Articles: ${item.articleCount}`"
+                :subtitle="`Downloads: ${item.downloadCount} | Writeups: ${item.articleCount}`"
                 :to="item.link"
                 :active="isActiveCategory(item.category)"
               >
