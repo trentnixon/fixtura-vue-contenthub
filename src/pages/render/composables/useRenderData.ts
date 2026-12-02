@@ -39,11 +39,17 @@ export function useRenderData() {
     }));
   });
 
-  // Filter the data based on search input
+  // Filter the data based on search input, then list categories A–Z.
   const filteredCategoryItems = computed(() => {
-    return categoryItems.value.filter((item) =>
-      item.category.toLowerCase().includes(search.value.toLowerCase())
-    );
+    const query = search.value.toLowerCase();
+    return categoryItems.value
+      .filter((item) => item.category.toLowerCase().includes(query))
+      .sort((a, b) =>
+        a.category.localeCompare(b.category, undefined, {
+          sensitivity: "base",
+          numeric: true,
+        })
+      );
   });
 
   // Function to generate the link to the category's page

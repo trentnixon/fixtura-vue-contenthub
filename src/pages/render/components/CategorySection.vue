@@ -34,6 +34,7 @@
         hide-default-header
         hide-default-footer
         item-value="category"
+        :sort-by="[{ key: 'category', order: 'asc' }]"
         @click:row="onCategoryRowClick"
       >
         <template v-slot:[`item.link`]="{ item }">
