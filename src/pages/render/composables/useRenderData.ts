@@ -2,6 +2,10 @@ import { ref, computed } from "vue";
 import { useRoute } from "vue-router";
 import { useRendersStore } from "@/store/renders";
 import { storeToRefs } from "pinia";
+import {
+  packHasBundleErrors,
+  sumGroupingCategoryField,
+} from "@/pages/render/composables/useRenderPackBreakdown";
 
 export function useRenderData() {
   const renderStore = useRendersStore();
@@ -28,9 +32,9 @@ export function useRenderData() {
 
     return Object.entries(tableData || {}).map(([category, data]) => ({
       category, // The category name, like "Senior"
-      assetCount: data.downloads || 0, // Total downloads
-      articleCount: data.aiWriteups || 0, // Total AI write-ups
-      errors: data.hasErrors ? 1 : 0, // Show 1 if there are errors, otherwise 0
+      downloadCount: data.downloads || 0,
+      articleCount: data.aiWriteups || 0,
+      hasBundleErrors: data.hasErrors === true,
       link: getCategoryLink(category), // Generate the link
     }));
   });
@@ -64,6 +68,18 @@ export function useRenderData() {
     else return "green";
   }
 
+  const packBreakdown = computed(() => {
+    const summary = renderMetrics.value?.summary;
+    const categories = getRenderTableData.value;
+    return {
+      downloads: summary?.totalDownloads ?? 0,
+      videos: sumGroupingCategoryField(categories, "videos"),
+      images: sumGroupingCategoryField(categories, "images"),
+      aiWriteups: summary?.totalAiArticles ?? 0,
+      hasErrors: packHasBundleErrors(summary?.totalErrors),
+    };
+  });
+
   return {
     loading,
     error,
@@ -71,6 +87,7 @@ export function useRenderData() {
     categoryItems,
     filteredCategoryItems,
     renderMetrics,
+    packBreakdown,
     getCategoryLink,
     getAssetCountColor,
     getRenderDate,

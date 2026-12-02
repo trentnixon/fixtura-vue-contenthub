@@ -11,7 +11,7 @@ interface MetricsSummary {
   totalGrades: number;
 }
 
-interface GroupingCategoryMetrics {
+export interface GroupingCategoryMetrics {
   downloads: number;
   videos: number;
   images: number;

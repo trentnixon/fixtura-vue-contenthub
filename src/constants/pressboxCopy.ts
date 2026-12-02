@@ -150,7 +150,9 @@ export const PRESSBOX_COPY = {
     backToWriteup: "Back to writeup",
   },
   navigation: {
-    categoriesSubtitle: "Click a category to view the assets and writeups",
+    categoriesTitle: "Bundles by category",
+    categoriesSubtitle:
+      "Each row is a grade or grouping in this pack. Open one to browse sectioned videos and images, plus Press Box writeups.",
   },
 } as const;
 

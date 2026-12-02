@@ -1,6 +1,6 @@
 <template>
   <v-responsive class="border rounded">
-    <v-app>
+    <v-app class="account-layout-app">
       <!-- Bind the drawer prop and listen for updates -->
       <SideNavigation :drawer="drawer" @update:drawer="drawer = $event" />
       <TopNavigation
@@ -8,8 +8,8 @@
         @toggle-drawer="drawer = !drawer"
         :title="Fixtura"
       />
-      <v-main class="bg-surface">
-        <v-container class="pa-0" fluid>
+      <v-main class="bg-surface account-layout-main">
+        <div class="account-layout-body">
           <v-container>
             <router-view />
           </v-container>
@@ -18,7 +18,7 @@
               Fixtura Content Hub {{ new Date().getFullYear() }}
             </div>
           </v-footer>
-        </v-container>
+        </div>
       </v-main>
     </v-app>
   </v-responsive>
@@ -35,3 +35,24 @@ const drawer = ref(true);
 
 useHubOrganizationAnalytics();
 </script>
+
+<style scoped>
+/* Short pages: stretch the main column so the footer sits on the viewport bottom.
+   Tall pages: the wrap grows past 100vh and the footer follows the content. */
+.account-layout-main {
+  display: flex;
+  flex-direction: column;
+}
+
+.account-layout-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 100%;
+  width: 100%;
+}
+
+.account-layout-body > .v-container {
+  flex: 1 1 auto;
+}
+</style>

@@ -1,38 +1,41 @@
 <template>
-  <div class="text-body py-1 px-2 mt-4">
-    <CardHeader
-      title="Categories"
-      :subtitle="PRESSBOX_COPY.navigation.categoriesSubtitle"
-    />
-  </div>
-  <v-card class="py-2 px-1 elevation-0 bg-surface-lighten1 rounded-md">
-    <v-card class="pa-2 elevation-0 bg-surface rounded-md">
+  <section class="render-categories-section grouping-bundle-section">
+    <v-card
+      class="pa-0 elevation-0 bg-surface rounded-md border grouping-section-card"
+      variant="flat"
+    >
+      <div
+        class="render-category-table-toolbar px-3 py-2 d-flex align-center justify-end border-b"
+      >
+        <v-text-field
+          v-model="search"
+          density="compact"
+          label="Search categories"
+          :prepend-inner-icon="icons.bundles.bundleDate"
+          variant="solo-filled"
+          flat
+          hide-details
+          single-line
+          class="render-category-search"
+          clearable
+        />
+      </div>
+
       <v-data-table
         :headers="computedHeaders"
         :items="filteredCategoryItems"
-        class="mx-auto"
-        fixed-header
+        :items-per-page="-1"
+        :density="tableDensity === 'compact' ? 'compact' : 'default'"
+        class="grouping-asset-table render-category-table mx-auto"
         color="cardNeutral"
-        variant="outlined"
-        rounded
+        variant="flat"
+        rounded="0"
+        hover
+        hide-default-header
+        hide-default-footer
+        item-value="category"
+        @click:row="onCategoryRowClick"
       >
-        <template #top>
-          <v-toolbar flat class="px-4" color="secondary" rounded>
-            <v-spacer></v-spacer>
-            <v-text-field
-              v-model="search"
-              density="compact"
-              label="Search"
-              :prepend-inner-icon="icons.bundles.bundleDate"
-              variant="solo-filled"
-              flat
-              hide-details
-              single-line
-            ></v-text-field>
-          </v-toolbar>
-        </template>
-
-        <!-- Slot for the Action button -->
         <template v-slot:[`item.link`]="{ item }">
           <IconButton
             :to="item.link"
@@ -40,28 +43,26 @@
             :icon="icons.navigation.internalLink"
             size="small"
             variant="tonal"
+            :aria-label="`Open ${item.category} bundle`"
           />
         </template>
 
-        <!-- Slot for the category display -->
         <template v-slot:[`item.category`]="{ item }">
           <div class="table-copy text-bold">{{ item.category }}</div>
         </template>
 
-        <!-- Conditionally render asset count based on screen size -->
         <template
           v-if="$vuetify.display.mdAndUp"
-          v-slot:[`item.assetCount`]="{ item }"
+          v-slot:[`item.downloadCount`]="{ item }"
         >
           <CustomChip
-            :color="getAssetCountColor(item.assetCount)"
+            :color="getAssetCountColor(item.downloadCount)"
             :icon="icons.assets.download"
-            :label="`${item.assetCount} Assets`"
+            :label="`${item.downloadCount} Downloads`"
             size="small"
           />
         </template>
 
-        <!-- Conditionally render article count based on screen size -->
         <template
           v-if="$vuetify.display.mdAndUp"
           v-slot:[`item.articleCount`]="{ item }"
@@ -74,83 +75,119 @@
           />
         </template>
 
-        <!-- Slot for the error count display -->
-        <template
-          v-if="$vuetify.display.lgAndUp"
-          v-slot:[`item.errors`]="{ item }"
-        >
+        <template v-slot:[`item.hasBundleErrors`]="{ item }">
           <CustomChip
-            :color="item.errors ? 'red' : 'green'"
-            :icon="icons.ui.error"
-            :label="`${item.errors} Errors`"
+            :label="item.hasBundleErrors ? 'Errors' : 'No Errors Detected'"
+            :value="!item.hasBundleErrors"
+            type="boolean"
             size="small"
           />
         </template>
       </v-data-table>
     </v-card>
-  </v-card>
+  </section>
 </template>
 
 <script setup>
-import { computed, inject } from "vue";
+import { computed, inject, onMounted, ref, watch } from "vue";
 import { useDisplay } from "vuetify";
+import { useRouter } from "vue-router";
+
 const icons = inject("icons");
+const router = useRouter();
 
 import { useRenderData } from "@/pages/render/composables/useRenderData";
 import CustomChip from "@/components/primitives/chips/CustomChip.vue";
 import IconButton from "@/components/primitives/buttons/IconButton.vue";
-import CardHeader from "@/components/primitives/headers/CardHeader.vue";
-import {
-  formatCategoryWriteupCount,
-  PRESSBOX_COPY,
-} from "@/constants/pressboxCopy";
+import { formatCategoryWriteupCount } from "@/constants/pressboxCopy";
+
+const RENDER_TABLE_DENSITY_KEY = "fixtura-hub-render-table-density";
 
 const { mdAndUp, lgAndUp } = useDisplay();
 
-// Use the composable to get the table data and other logic
 const { search, filteredCategoryItems, getAssetCountColor } = useRenderData();
 
-// Define the full set of table headers with all items
-const fullHeaders = [
-  { title: "", value: "category", align: "start", sortable: false },
-  { title: "Assets", value: "assetCount", align: "center" },
-  { title: "Writeups", value: "articleCount", align: "center" },
-  { title: "Errors", value: "errors", align: "center" },
-  { title: "", value: "link", align: "end", sortable: false },
-];
+const tableDensity = ref("comfortable");
 
-// Define headers for medium screens (sm and up to md)
-const mediumHeaders = [
-  { title: "", value: "category", align: "start", sortable: false },
-  { title: "Assets", value: "assetCount", align: "center" },
-  { title: "Writeups", value: "articleCount", align: "center" },
-  { title: "", value: "link", align: "end", sortable: false },
-];
-
-// Define headers for extra small screens (xs)
-const smallHeaders = [
-  { title: "", value: "category", align: "start", sortable: false },
-  { title: "", value: "link", align: "end", sortable: false },
-];
-
-// Computed property to switch between headers based on screen size
-const computedHeaders = computed(() => {
-  if (lgAndUp.value) {
-    return fullHeaders; // Use all headers for large screens
-  } else if (mdAndUp.value) {
-    return mediumHeaders; // Use reduced headers for medium screens
-  } else {
-    return smallHeaders; // Only show category and actions for small screens
+onMounted(() => {
+  if (typeof window === "undefined") return;
+  const stored = window.localStorage.getItem(RENDER_TABLE_DENSITY_KEY);
+  if (stored === "compact" || stored === "comfortable") {
+    tableDensity.value = stored;
   }
 });
+
+watch(tableDensity, (value) => {
+  if (typeof window === "undefined") return;
+  window.localStorage.setItem(RENDER_TABLE_DENSITY_KEY, value);
+});
+
+const fullHeaders = [
+  { title: "Category", value: "category", align: "start", sortable: true },
+  { title: "Downloads", value: "downloadCount", align: "center" },
+  { title: "Writeups", value: "articleCount", align: "center" },
+  { title: "Bundle health", value: "hasBundleErrors", align: "center" },
+  { title: "", value: "link", align: "end", sortable: false },
+];
+
+const mediumHeaders = [
+  { title: "Category", value: "category", align: "start", sortable: true },
+  { title: "Downloads", value: "downloadCount", align: "center" },
+  { title: "Writeups", value: "articleCount", align: "center" },
+  { title: "Bundle health", value: "hasBundleErrors", align: "center" },
+  { title: "", value: "link", align: "end", sortable: false },
+];
+
+const smallHeaders = [
+  { title: "Category", value: "category", align: "start", sortable: true },
+  { title: "Health", value: "hasBundleErrors", align: "center" },
+  { title: "", value: "link", align: "end", sortable: false },
+];
+
+const computedHeaders = computed(() => {
+  if (lgAndUp.value) {
+    return fullHeaders;
+  }
+  if (mdAndUp.value) {
+    return mediumHeaders;
+  }
+  return smallHeaders;
+});
+
+function onCategoryRowClick(_event, { item }) {
+  router.push(item.link);
+}
 </script>
 
 <style scoped>
-.text-right {
-  text-align: right;
+.render-categories-section {
+  scroll-margin-top: 16px;
 }
 
-.text-center {
-  text-align: center;
+.render-category-search {
+  max-width: 100%;
+  width: 100%;
+}
+
+@media (min-width: 600px) {
+  .render-category-search {
+    max-width: 280px;
+  }
+}
+
+.grouping-section-card {
+  overflow: hidden;
+}
+
+.render-category-table-toolbar {
+  border-color: rgba(var(--v-border-color), var(--v-border-opacity));
+}
+
+.grouping-asset-table :deep(.v-table) {
+  background: transparent;
+}
+
+.render-category-table :deep(tbody tr) {
+  cursor: pointer;
 }
 </style>

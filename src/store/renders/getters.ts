@@ -34,7 +34,7 @@ export const renderMetrics = computed(
 );
 
 export const getRenderTableData = computed(() => {
-  return selectedRender.value?.metrics.groupingCategories;
+  return selectedRender.value?.metrics?.groupingCategories;
 });
 /** End Single Render */
 

@@ -31,7 +31,7 @@
         icon="mdi-alert-circle"
         buttonText=""
         :value="renderMetrics.summary.totalErrors"
-        subtitle="Errors"
+        subtitle="Bundle health (error count)"
         :theme="
           renderMetrics.summary.totalErrors > 0 ? 'cardError' : 'cardNeutral'
         "

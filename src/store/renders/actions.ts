@@ -30,6 +30,7 @@ export async function fetchFixturaRenderById(
   loading = true
 ) {
   const state = usePrivateRendersState();
+  state.error = null;
   try {
     state.loading = loading;
     const response = await fetchFixturaRenderDetails(userID, renderID);
@@ -37,12 +38,17 @@ export async function fetchFixturaRenderById(
     if (response && response.data) {
       // Validate that the response matches the expected structure
       const render: Render = response.data;
-      state.selectedRender = render; // Set the selected render in the state
+      if (render.id === renderID) {
+        state.selectedRender = render;
+      }
     } else {
       throw new Error("Invalid data structure");
     }
   } catch (error) {
     state.error = (error as Error).message;
+    if (state.selectedRender?.id === renderID) {
+      state.selectedRender = null;
+    }
   } finally {
     state.loading = false;
   }
