@@ -8,6 +8,7 @@ export function useAccountData() {
   const {
     loading,
     error,
+    useAccountDetails: accountDetails,
     getAccountType,
     rollupMetrics,
     metricsOverTime,
@@ -37,10 +38,10 @@ export function useAccountData() {
 
   return {
     // State and Actions
-    /*  accountDetails, */
     fetchAccountById,
     loading,
     error,
+    accountDetails,
     getAccountType,
     rollupMetrics,
     getAccountName,

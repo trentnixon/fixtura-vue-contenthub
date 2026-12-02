@@ -10,6 +10,8 @@ export async function fetchFilteredAccountDetails(id: number) {
   const state = usePrivateAccountState();
   try {
     state.loading = true;
+    // Clear a previous failure so a successful refetch is not masked by a stale error.
+    state.error = null;
     const response = await fetchFilteredAccountDetailsFromService(id);
     if (response && response.data) {
       state.accountDetails = (response as AccountResponse).data;

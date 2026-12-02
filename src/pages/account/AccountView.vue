@@ -1,52 +1,91 @@
 <template>
-  <!-- Loading with a different type -->
-  <LoadingSpinner v-if="loading" type="paragraph" />
+  <v-container fluid class="pa-0 account-overview-page">
+    <v-row class="mx-0" align="start">
+      <v-col cols="12" class="pb-0">
+        <HeaderSection :show-page-loading="showPageLoading" />
+        <v-divider v-show="!showPageLoading" class="my-4" />
+      </v-col>
+    </v-row>
 
-  <!-- Error Message -->
-  <ErrorMessage v-else-if="error" :message="error" />
+    <v-row
+      v-if="showPageLoading"
+      class="mx-0 account-page-loading"
+      align="start"
+      aria-busy="true"
+    >
+      <v-col cols="12" md="3" class="d-none d-md-block">
+        <v-skeleton-loader
+          class="rounded-md border"
+          type="list-item@4, divider, list-item@4"
+        />
+      </v-col>
+      <v-col cols="12" md="9">
+        <v-skeleton-loader
+          class="rounded-md border"
+          type="heading, table-row-divider@5"
+        />
+      </v-col>
+    </v-row>
 
-  <template v-else>
-    <HeaderSection />
-    <v-divider class="my-4" />
-    <RendersTable />
-    <SchedulerSection />
-    <v-divider class="my-4" />
+    <ErrorMessage v-else-if="pageError" :message="pageError" />
 
-    <CardHeader
-      title="Account Download Statistics"
-      subtitle="Overview of your assets value"
-    />
-    <AssetMetrics />
-    <v-divider class="my-4" />
+    <template v-else>
+      <v-row class="mx-0" align="start">
+        <v-col cols="12" md="3" lg="3" class="d-none d-md-block">
+          <v-sheet class="account-overview-rail pa-2" rounded="md" border>
+            <AccountStatsRail />
+          </v-sheet>
+        </v-col>
 
-    <CardHeader
-      title="Account Fixture Statistics"
-      subtitle="Overview of how your account is tracking"
-    />
-    <FixtureMetrics />
-  </template>
+        <v-col cols="12" md="9" lg="9">
+          <v-row v-if="!mdAndUp" class="mx-0 mb-2">
+            <v-col cols="12" class="py-0">
+              <v-sheet class="pa-2" rounded="md" border>
+                <AccountStatsRail />
+              </v-sheet>
+            </v-col>
+          </v-row>
+
+          <RendersTable />
+        </v-col>
+      </v-row>
+    </template>
+  </v-container>
 </template>
 
 <script setup>
-import { onMounted } from "vue";
+import { onMounted, ref, watch } from "vue";
 import { useRoute } from "vue-router";
-import { useAccountData } from "@/pages/account/composables/useAccountData";
-
-import HeaderSection from "@/pages/account/components/HeaderSection.vue";
-import SchedulerSection from "@/pages/account/components/SchedulerSection.vue";
-import RendersTable from "@/pages/account/components/RendersTable.vue";
-import LoadingSpinner from "@/components/UI/LoadingSpinner.vue";
+import { useDisplay } from "vuetify";
 import ErrorMessage from "@/components/UI/ErrorMessage.vue";
-import CardHeader from "@/components/primitives/headers/CardHeader.vue";
-import FixtureMetrics from "@/pages/account/components/FixtureMetrics.vue";
-import AssetMetrics from "@/pages/account/components/AssetMetrics.vue";
+import HeaderSection from "@/pages/account/components/HeaderSection.vue";
+import AccountStatsRail from "@/pages/account/components/AccountStatsRail.vue";
+import RendersTable from "@/pages/account/components/RendersTable.vue";
+import { useAccountPageLoading } from "@/pages/account/composables/useAccountPageLoading";
 
+const { mdAndUp } = useDisplay();
 const route = useRoute();
-const accountId = Number(route.params.accountid);
+const accountId = ref(Number(route.params.accountid));
 
-const { fetchAccountById, loading, error } = useAccountData();
+const { load, showPageLoading, pageError } = useAccountPageLoading(accountId);
 
 onMounted(() => {
-  fetchAccountById(accountId);
+  load(accountId.value);
 });
+
+// Same parent route component is reused when only the account id changes.
+watch(
+  () => route.params.accountid,
+  (newId) => {
+    accountId.value = Number(newId);
+    load(accountId.value);
+  }
+);
 </script>
+
+<style scoped>
+.account-overview-rail {
+  position: sticky;
+  top: 12px;
+}
+</style>
