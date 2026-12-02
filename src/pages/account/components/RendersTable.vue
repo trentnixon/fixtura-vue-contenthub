@@ -193,7 +193,7 @@
           v-if="$vuetify.display.mdAndUp"
           v-slot:[`item.daysAgo`]="{ item }"
         >
-          <div class="text-body-2 text-medium-emphasis">
+          <div class="text-body-2 text-medium-emphasis text-end">
             {{ bundleAgeLabel(item) || "—" }}
           </div>
         </template>
@@ -202,7 +202,7 @@
           v-if="$vuetify.display.mdAndUp"
           v-slot:[`item.downloads_count`]="{ item }"
         >
-          <div class="table-stat">
+          <div class="table-stat text-end">
             <div class="text-body-1 font-weight-medium">
               {{ item.downloads_count ?? 0 }}
             </div>
@@ -214,7 +214,7 @@
           v-if="$vuetify.display.lgAndUp"
           v-slot:[`item.game_results_in_renders_count`]="{ item }"
         >
-          <div class="table-stat">
+          <div class="table-stat text-end">
             <div class="text-body-1 font-weight-medium">
               {{ item.game_results_in_renders_count ?? 0 }}
             </div>
@@ -226,7 +226,7 @@
           v-if="$vuetify.display.lgAndUp"
           v-slot:[`item.upcoming_games_in_renders_count`]="{ item }"
         >
-          <div class="table-stat">
+          <div class="table-stat text-end">
             <div class="text-body-1 font-weight-medium">
               {{ item.upcoming_games_in_renders_count ?? 0 }}
             </div>
@@ -238,7 +238,7 @@
           v-if="$vuetify.display.lgAndUp"
           v-slot:[`item.grades_in_renders_count`]="{ item }"
         >
-          <div class="table-stat">
+          <div class="table-stat text-end">
             <div class="text-body-1 font-weight-medium">
               {{ item.grades_in_renders_count ?? 0 }}
             </div>
@@ -299,22 +299,22 @@ const renders = computed(() => getAccountRenders.value ?? []);
 
 const fullHeaders = [
   { title: "Bundles", value: "created", align: "start" },
-  { title: "Days ago", value: "daysAgo", align: "start", sortable: false },
-  { title: "Results", value: "game_results_in_renders_count", align: "center" },
+  { title: "Days ago", value: "daysAgo", align: "end", sortable: false },
+  { title: "Results", value: "game_results_in_renders_count", align: "end" },
   {
     title: "Upcoming",
     value: "upcoming_games_in_renders_count",
-    align: "center",
+    align: "end",
   },
-  { title: "Grades", value: "grades_in_renders_count", align: "center" },
-  { title: "Downloads", value: "downloads_count", align: "center" },
+  { title: "Grades", value: "grades_in_renders_count", align: "end" },
+  { title: "Downloads", value: "downloads_count", align: "end" },
   { title: "", value: "link", align: "end", sortable: false },
 ];
 
 const mediumHeaders = [
   { title: "Bundles", value: "created", align: "start" },
-  { title: "Days ago", value: "daysAgo", align: "start", sortable: false },
-  { title: "Downloads", value: "downloads_count", align: "center" },
+  { title: "Days ago", value: "daysAgo", align: "end", sortable: false },
+  { title: "Downloads", value: "downloads_count", align: "end" },
   { title: "", value: "link", align: "end", sortable: false },
 ];
 

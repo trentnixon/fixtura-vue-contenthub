@@ -87,11 +87,6 @@ const fixtureRows = computed(() => {
       label: "Game Results",
       value: results,
     },
-    {
-      icon: icons.ui.grades,
-      label: "Total Grades",
-      value: metrics?.totalGrades ?? 0,
-    },
   ];
 });
 </script>
