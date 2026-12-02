@@ -48,6 +48,7 @@ describe("initAnalytics", () => {
       capture_pageleave: false,
       disable_session_recording: true,
       persistence: "localStorage+cookie",
+      cross_subdomain_cookie: true,
     });
   });
 
@@ -66,8 +67,8 @@ describe("initAnalytics", () => {
     );
   });
 
-  it("does not initialise when analytics is disabled", async () => {
-    process.env.NEXT_PUBLIC_FEATURE_ANALYTICS = "false";
+  it("does not initialise when PostHog key is missing", async () => {
+    delete process.env.NEXT_PUBLIC_POSTHOG_KEY;
     const { posthog, analytics } = await load();
 
     analytics.initAnalytics();

@@ -11,10 +11,7 @@ const POSTHOG_UI_HOST = "https://us.posthog.com";
 let initialized = false;
 
 export function isAnalyticsEnabled(): boolean {
-  return (
-    process.env.NEXT_PUBLIC_FEATURE_ANALYTICS === "true" &&
-    Boolean(process.env.NEXT_PUBLIC_POSTHOG_KEY)
-  );
+  return Boolean(process.env.NEXT_PUBLIC_POSTHOG_KEY?.trim());
 }
 
 function canCapture(): boolean {
@@ -38,6 +35,7 @@ export function initAnalytics(): void {
     capture_pageleave: false,
     disable_session_recording: true,
     persistence: "localStorage+cookie",
+    cross_subdomain_cookie: true,
   });
 
   // Clear persisted opt-out from the prior consent-gated init path.
