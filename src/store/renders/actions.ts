@@ -59,6 +59,7 @@ export async function fetchGroupingDetails(
   try {
     state.loading = true;
     state.error = null; // Reset error before fetching
+    state.selectedGrouping = null;
     // Pass decoded grouping category - will be encoded in the service layer
     const response = await fetchGroupingDetailsFromService(
       userID,

@@ -12,7 +12,7 @@
         :size="size"
         v-bind="props"
       >
-        <v-icon>{{ icon }}</v-icon>
+        <v-icon :size="size">{{ icon }}</v-icon>
       </v-btn>
     </template>
   </v-tooltip>
@@ -28,7 +28,7 @@
     :variant="variant"
     :size="size"
   >
-    <v-icon>{{ icon }}</v-icon>
+    <v-icon :size="size">{{ icon }}</v-icon>
   </v-btn>
 </template>
 

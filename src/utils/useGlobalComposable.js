@@ -11,7 +11,7 @@ export const useGlobalComposable = () => {
       CricketBowlingPerformances: "Bowling Performances",
       CricketUpcoming: "Upcoming Fixtures",
       CricketResultSingle: "Single Game Result",
-      CricketRoster: "Roster Poster",
+      CricketRoster: "Team Rosters",
     };
     return names[type] || type;
   }

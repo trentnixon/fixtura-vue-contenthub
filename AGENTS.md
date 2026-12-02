@@ -10,7 +10,7 @@ Five canonical triage roles mapped to `Status:` lines in issue files. See `docs/
 
 ### Domain docs
 
-Single-context layout: root `CONTEXT.md` and `docs/adr/`. See `docs/agents/domain.md`.
+Root `CONTEXT.md` for repo-local terms. Maintained Hub knowledge and glossary live in sibling **home**: [Hub adapter](../../home/knowledge/repos/hub/adapter.md), [grouping layout](../../home/knowledge/repos/hub/grouping-category-view.md), [Hub glossary](../../home/glossary/repos/hub.md).
 
 ## Central Cursor skills
 

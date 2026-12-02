@@ -20,26 +20,29 @@
       </template>
 
       <v-list>
-        <v-list-item
-          v-for="asset in sortedAssets"
-          :key="asset.type"
-          @click="navigateToAsset(asset.type)"
-          :active="isActiveAssetType(asset.type)"
-        >
-          <v-list-item-title class="d-flex align-center">
-            <span class="mr-2">{{
-              getDisplayName(toPascalCase(asset.type))
-            }}</span>
-            <v-chip
-              v-if="isNewAsset(asset.type)"
-              color="red"
-              size="x-small"
-              variant="tonal"
-            >
-              New
-            </v-chip>
-          </v-list-item-title>
-        </v-list-item>
+        <template v-for="section in assetSections" :key="section.id">
+          <v-list-subheader class="px-4 py-2">{{ section.title }}</v-list-subheader>
+          <v-list-item
+            v-for="asset in section.items"
+            :key="asset.type"
+            @click="navigateToAsset(asset.type)"
+            :active="isActiveAssetType(asset.type)"
+          >
+            <v-list-item-title class="d-flex align-center">
+              <span class="mr-2">{{
+                getDisplayName(toPascalCase(asset.type))
+              }}</span>
+              <v-chip
+                v-if="isHubNewAsset(asset.type)"
+                color="red"
+                size="x-small"
+                variant="tonal"
+              >
+                New
+              </v-chip>
+            </v-list-item-title>
+          </v-list-item>
+        </template>
       </v-list>
     </v-menu>
   </template>
@@ -50,6 +53,12 @@ import { ref, computed, watch } from "vue";
 import { useRouter, useRoute } from "vue-router";
 import { useRenderGroupingData } from "@/pages/grouping/composables/useRenderGroupingData";
 import { useGlobalComposable } from "@/utils/useGlobalComposable";
+import {
+  buildCricketBundleSectionRows,
+  isHubNewAsset,
+  toPascalCaseCompositionId,
+} from "@/constants/cricketAssetBundleSections";
+import { useAccountData } from "@/pages/account/composables/useAccountData";
 
 const router = useRouter();
 const route = useRoute();
@@ -65,68 +74,42 @@ const assetType = ref(route.params.asset);
 const isMenuOpen = ref(false);
 const { getAssetsByType } = useRenderGroupingData();
 const { getDisplayName } = useGlobalComposable();
+const { getAccountType } = useAccountData();
 
-const assetOrder = [
-  "CricketResults",
-  "CricketResultsLite",
-  "CricketResultSingle",
-  "CricketTop5Batting",
-  "CricketTop5Bowling",
-  "CricketTeamOfTheWeek",
-  "CricketLadder",
-  "CricketUpcoming",
-];
+const assetSections = computed(() =>
+  buildCricketBundleSectionRows(getAssetsByType.value, getCategoryLink, {
+    includeTeamRoster: getAccountType.value === 1,
+  })
+);
 
 const isActiveAssetType = computed(() => (type) => {
   return type.toLowerCase() === assetType.value?.toLowerCase();
 });
 
-const sortedAssets = computed(() => {
-  return Object.entries(getAssetsByType.value)
-    .map(([type, stats]) => ({
-      type,
-      downloadCount: stats.downloads,
-      articleCount: stats.aiArticles,
-      link: getCategoryLink(type),
-    }))
-    .sort((a, b) => assetOrder.indexOf(a.type) - assetOrder.indexOf(b.type));
-});
-
 function getCategoryLink(type) {
   return `/${accountId.value}/${sport.value}/${renderId.value}/${
     groupingCategory.value
-  }/${type.toLowerCase()}`;
+  }/${toPascalCaseCompositionId(type)}`;
 }
 
 function navigateToAsset(type) {
   isMenuOpen.value = false;
-  const encodedType = encodeURIComponent(
-    groupingCategory.value.toLowerCase()
-  ).replace(/\//g, "%2F");
+  const encodedCategory = encodeURIComponent(groupingCategory.value).replace(
+    /\//g,
+    "%2F"
+  );
 
   router.push(
-    `/${accountId.value}/${sport.value}/${
-      renderId.value
-    }/${encodedType}/${toPascalCase(type)}`
+    `/${accountId.value}/${sport.value}/${renderId.value}/${encodedCategory}/${toPascalCaseCompositionId(
+      type
+    )}`
   );
 }
 
 function toPascalCase(str) {
-  return str
-    .replace(/(^|_|-|\s)+(\w)/g, (_, __, c) => c.toUpperCase())
-    .replace(/^(\w)/, (c) => c.toUpperCase());
+  return toPascalCaseCompositionId(str);
 }
 
-// Check if asset is a new beta feature
-function isNewAsset(type) {
-  const newAssets = [
-    "CricketBattingPerformances",
-    "CricketBowlingPerformances",
-  ];
-  return newAssets.includes(type);
-}
-
-// Add watch function for route params
 watch(
   () => route.params,
   (newParams) => {

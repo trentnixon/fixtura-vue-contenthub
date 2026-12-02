@@ -53,3 +53,31 @@ _Avoid_: Feedback count, review count, rewrite count
 **Request a Review**:
 User-facing label for requesting a regeneration — another AI version of the writeup, with or without editorial context or source edits.
 _Avoid_: Request rewrite, Regenerate (unless renaming UI deliberately)
+
+## Language — packs & grouping
+
+**Grouping category**:
+A grade or slice within one render (route param `groupingcategory`). The grouping category view lists asset types and metrics for that slice only.
+_Avoid_: Category without “grouping”; Pack when meaning the whole render
+
+**Asset bundle section**:
+A titled group of composition types on the cricket grouping page (Match results, Stats & performances, Fixtures ladder & rosters). Configured in `src/constants/cricketAssetBundleSections.ts`.
+_Avoid_: Flat asset table (legacy layout)
+
+**Bundle health**:
+Sidebar label for grouping-level error status on the download breakdown rail. Replaces the older “Bundle errors” copy.
+_Avoid_: Render-wide status on `RenderView` alone
+
+**Download breakdown**:
+Counts of downloads, videos, images, and writeups for the active grouping, shown in the left rail (desktop) or stat strip (mobile).
+_Avoid_: Bundle health (errors only)
+
+**Request a rerender** (grouping):
+User request to re-run content for the current render + grouping category. Entry point lives under bundle health in `CategoryDownloadsStats` / `GroupingRerenderActions`, not the page hero. Distinct from pack-level rerender on `RenderView.vue` and from Press Box **Request a Review**.
+_Avoid_: Writeup regeneration; single-asset force rerender
+
+**Team Rosters**:
+Display name for `CricketRoster` on club accounts; appears as a normal row in the upcoming bundle section when entitled.
+_Avoid_: Separate roster CTA row
+
+Canonical cross-repo copy and layout notes: home [glossary/repos/hub.md](../../home/glossary/repos/hub.md) and [knowledge/repos/hub/grouping-category-view.md](../../home/knowledge/repos/hub/grouping-category-view.md).

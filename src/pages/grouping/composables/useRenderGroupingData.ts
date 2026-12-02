@@ -65,6 +65,14 @@ export function useRenderGroupingData() {
     }
   );
 
+  const isGroupingForCurrentRoute = computed(() => {
+    if (!selectedGrouping.value) return false;
+    return (
+      normalizeString(selectedGrouping.value.groupingCategory) ===
+      normalizeString(groupingCategory.value)
+    );
+  });
+
   // Watch for route param changes and update the groupingCategory
   watch(
     () => route.params.groupingcategory,
@@ -75,6 +83,7 @@ export function useRenderGroupingData() {
 
   return {
     selectedGrouping,
+    isGroupingForCurrentRoute,
     loading,
     error,
     getTotalDownloads,
