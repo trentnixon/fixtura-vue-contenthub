@@ -150,6 +150,7 @@ const computedHeaders = computed(() => {
 // Define a custom order for the asset types
 const assetOrder = [
   "CricketResults",
+  "CricketResultsLite",
   "CricketResultSingle",
   "CricketTop5Batting",
   "CricketTop5Bowling",
@@ -215,6 +216,7 @@ function getAssetCountColor(count) {
 function getIcon(type) {
   const iconMap = {
     CricketResults: icons.categories.results,
+    CricketResultsLite: icons.categories.results,
     CricketLadder: icons.categories.ladder,
     CricketTop5Bowling: icons.categories.bowling,
     CricketTop5Batting: icons.categories.batting,

@@ -45,6 +45,7 @@ export interface VideoMeta {
     DiviedFixturesBy: {
       CricketUpcoming: number;
       CricketResults: number;
+      CricketResultsLite: number;
       CricketResultSingle: number;
       CricketLadder: number;
       CricketRoster: number;

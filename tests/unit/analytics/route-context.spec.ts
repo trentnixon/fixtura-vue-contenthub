@@ -39,6 +39,24 @@ describe("parseHubRoute", () => {
     });
   });
 
+  it("parses Results Lite asset route", () => {
+    const context = parseHubRoute({
+      params: {
+        accountid: "42",
+        sport: "cricket",
+        renderid: "99",
+        groupingcategory: "Seniors",
+        asset: "CricketResultsLite",
+      },
+      query: {},
+      path: "/42/cricket/99/Seniors/CricketResultsLite",
+      name: undefined,
+    } as never);
+
+    expect(context.asset_type).toBe("CricketResultsLite");
+    expect(context.is_edit_route).toBe(false);
+  });
+
   it("parses edit route context from query params", () => {
     const context = parseHubRoute({
       params: { accountid: "42" },

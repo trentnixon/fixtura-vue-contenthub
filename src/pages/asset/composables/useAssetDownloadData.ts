@@ -115,7 +115,11 @@ export function useAssetDownloadData() {
       createdAt: article.attributes?.createdAt, // Include createdAt for legacy detection
     }));
 
-    return selectedAssetType === "CricketResults"
+    const nestArticlesForWeekendWrap =
+      selectedAssetType === "cricketresults" ||
+      selectedAssetType === "cricketresultslite";
+
+    return nestArticlesForWeekendWrap
       ? [useFilteredArticles]
       : useFilteredArticles;
   });

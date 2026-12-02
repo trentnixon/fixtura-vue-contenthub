@@ -128,7 +128,10 @@ const hasValidArticle = computed(() => {
     if (!structuredOutput) return false;
 
     // For WeekendWrapUp (CricketResults), check results array
-    if (assetType.value === "CricketResults") {
+    if (
+      assetType.value === "CricketResults" ||
+      assetType.value === "CricketResultsLite"
+    ) {
       const results = structuredOutput.results;
       if (!Array.isArray(results) || results.length === 0) return false;
       // Check if any result has valid content
@@ -221,6 +224,7 @@ const assetComponent = computed(() => {
     case "CricketUpcoming":
       return UpcomingFixtures;
     case "CricketResults":
+    case "CricketResultsLite":
       return WeekendWrapUp;
     case "CricketResultSingle":
       return SingleResultArticles;

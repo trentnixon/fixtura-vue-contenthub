@@ -53,6 +53,7 @@ const { selectedFixturaAsset } = useRenderAssets();
 // Map asset types to components
 const assetEditComponents = {
   cricketresults: WeekendResultsEdit,
+  cricketresultslite: WeekendResultsEdit,
   cricketladder: LadderEdit,
   crickettop5bowling: Top5Edit,
   crickettop5batting: Top5Edit,

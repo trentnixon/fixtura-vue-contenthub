@@ -179,6 +179,7 @@ const aiArticles = computed(() => {
 const assetComponent = computed(() => {
   switch (assetType.value) {
     case "CricketResults":
+    case "CricketResultsLite":
       return AssetDefaultView;
     case "CricketTop5Bowling":
       return AssetDefaultView;

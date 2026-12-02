@@ -43,6 +43,7 @@ const assetType = computed(() => route.query.asset.toLowerCase());
 
 const assetEditComponents = {
   cricketresults: "Weekend Results",
+  cricketresultslite: "Results Lite",
   cricketladder: "Ladder",
   crickettop5bowling: "Top 5 Bowling",
   crickettop5batting: "Top 5 Batting",

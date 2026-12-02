@@ -68,6 +68,7 @@ const { getDisplayName } = useGlobalComposable();
 
 const assetOrder = [
   "CricketResults",
+  "CricketResultsLite",
   "CricketResultSingle",
   "CricketTop5Batting",
   "CricketTop5Bowling",
