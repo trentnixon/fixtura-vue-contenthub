@@ -23,7 +23,7 @@
 
       <v-data-table
         :headers="computedHeaders"
-        :items="filteredCategoryItems"
+        :items="sortedCategoryItems"
         :items-per-page="-1"
         :density="tableDensity === 'compact' ? 'compact' : 'default'"
         class="grouping-asset-table render-category-table mx-auto"
@@ -34,7 +34,6 @@
         hide-default-header
         hide-default-footer
         item-value="category"
-        :sort-by="[{ key: 'category', order: 'asc' }]"
         @click:row="onCategoryRowClick"
       >
         <template v-slot:[`item.link`]="{ item }">
@@ -107,6 +106,15 @@ const RENDER_TABLE_DENSITY_KEY = "fixtura-hub-render-table-density";
 const { mdAndUp, lgAndUp } = useDisplay();
 
 const { search, filteredCategoryItems, getAssetCountColor } = useRenderData();
+
+const sortedCategoryItems = computed(() => {
+  return [...filteredCategoryItems.value].sort((a, b) =>
+    String(a.category ?? "").localeCompare(String(b.category ?? ""), "en", {
+      sensitivity: "base",
+      numeric: true,
+    })
+  );
+});
 
 const tableDensity = ref("comfortable");
 
