@@ -187,6 +187,8 @@
                     hide-default-header
                     hide-default-footer
                     :density="tableDensity === 'compact' ? 'compact' : 'default'"
+                    :row-props="getAssetRowProps"
+                    @click:row="onAssetRowClick"
                   >
                       <template v-slot:[`item.type`]="{ item }">
                         <div class="d-flex align-center">
@@ -312,7 +314,7 @@
 
 <script setup>
 import { ref, computed, watch, inject, nextTick } from "vue";
-import { useRoute } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import CustomChip from "@/components/primitives/chips/CustomChip.vue";
 import IconButton from "@/components/primitives/buttons/IconButton.vue";
 import CategoryDownloadsStats from "@/pages/grouping/components/CategoryDownloadsStats.vue";
@@ -334,6 +336,7 @@ const { getAccountType } = useAccountData();
 const { getAssetsByType } = useRenderGroupingData();
 const { showPageLoading } = useGroupingPageLoading();
 const route = useRoute();
+const router = useRouter();
 
 const mobileNavSheet = ref(false);
 
@@ -428,6 +431,36 @@ const tableColumns = computed(() => {
   }
   return [typeCol, linkCol];
 });
+
+function openAssetLink(link, event) {
+  if (!link) return;
+  if (event?.metaKey || event?.ctrlKey) {
+    window.open(router.resolve(link).href, "_blank", "noopener");
+    return;
+  }
+  router.push(link);
+}
+
+function onAssetRowClick(event, { item }) {
+  // The row's own link button handles its click; avoid a double navigation.
+  if (event?.target?.closest?.("a, button")) return;
+  openAssetLink(item?.link, event);
+}
+
+function getAssetRowProps({ item }) {
+  return {
+    class: "grouping-asset-row",
+    tabindex: 0,
+    role: "link",
+    onKeydown: (event) => {
+      if (event.target !== event.currentTarget) return;
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openAssetLink(item?.link, event);
+      }
+    },
+  };
+}
 
 function getCategoryLink(type) {
   const accountId = Number(route.params.accountid);
@@ -529,5 +562,46 @@ watch(
 
 .grouping-asset-table :deep(.v-table) {
   background: transparent;
+}
+
+.grouping-asset-table :deep(tr.grouping-asset-row) {
+  cursor: pointer;
+}
+
+.grouping-asset-table :deep(tr.grouping-asset-row > td) {
+  transition: background-color 0.18s ease;
+}
+
+.grouping-asset-table :deep(tr.grouping-asset-row:hover > td),
+.grouping-asset-table :deep(tr.grouping-asset-row:focus-visible > td) {
+  background: rgba(var(--v-theme-on-surface), 0.05);
+}
+
+.grouping-asset-table :deep(tr.grouping-asset-row .v-btn) {
+  transition:
+    transform 0.18s ease,
+    background-color 0.18s ease;
+}
+
+.grouping-asset-table :deep(tr.grouping-asset-row:hover .v-btn),
+.grouping-asset-table :deep(tr.grouping-asset-row:focus-visible .v-btn) {
+  transform: translateX(3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grouping-asset-table :deep(tr.grouping-asset-row > td),
+  .grouping-asset-table :deep(tr.grouping-asset-row .v-btn) {
+    transition: none;
+  }
+
+  .grouping-asset-table :deep(tr.grouping-asset-row:hover .v-btn),
+  .grouping-asset-table :deep(tr.grouping-asset-row:focus-visible .v-btn) {
+    transform: none;
+  }
+}
+
+.grouping-asset-table :deep(tr.grouping-asset-row:focus-visible) {
+  outline: 2px solid rgb(var(--v-theme-primary));
+  outline-offset: -2px;
 }
 </style>
