@@ -1,113 +1,96 @@
 <template>
-  <MediaLayout>
-    <!-- Named slot for the header -->
-    <template v-slot:header>
-      <CategoryHeader title="IMAGES" icon="mdi-image" />
-      <v-spacer></v-spacer>
-      <SecondaryButton
-        color="accent"
-        :label="
-          isBulkDownloading
-            ? 'Downloading...'
-            : `Download All (${imageUrls.length})`
-        "
-        @click="handleBulkDownload(imageUrls)"
-        :loading="isBulkDownloading || isPolling"
+  <AssetSection>
+    <template v-if="asset.editTrigger" #actions>
+      <PrimaryButton
+        color="success"
+        label="Apply Edits"
+        @click="handleRerender"
+        :loading="isPolling"
         size="small"
+        :disabled="isPolling"
       />
-      <div v-if="asset.editTrigger" class="ml-2">
-        <!-- Retry Button -->
-        <PrimaryButton
-          color="success"
-          label="Apply Edits"
-          @click="handleRerender"
-          :loading="isPolling"
-          size="small"
-          :disabled="isPolling"
-        />
-      </div>
     </template>
 
-    <!-- Conditionally rendering named slots -->
-    <template v-slot:loading v-if="!imageUrls.length">
-      <p>Loading articles...</p>
-    </template>
-
-    <template v-slot:body v-else-if="imageUrls.length">
-      <template v-if="isPolling">
-        <!-- Polling State -->
-        <v-skeleton-loader color="surface" type="card" />
-      </template>
-      <template v-else>
-        <v-row>
-          <v-col
-            v-for="url in imageUrls"
-            :key="url"
-            class="d-flex child-flex"
-            :cols="isSingleImage ? 12 : 6"
-            :sm="isSingleImage ? 12 : 4"
-            :md="isSingleImage ? 12 : 3"
-          >
-            <AssetCard
-              :image="displayUrl(url)"
-              title="Image Asset"
-              subtitle="Downloadable"
-              description="Click the button to download or view the image"
-              @download="handleImageDownload(url)"
-              @view="viewImage(url)"
-            />
-          </v-col>
-        </v-row>
-      </template>
-      <!-- Vuetify Modal for viewing image -->
-      <v-dialog
-        v-model="isModalOpen"
-        :max-width="dialogMaxWidth"
-        transition="dialog-bottom-transition"
+    <v-row v-if="imageUrls.length && isPolling">
+      <v-col
+        v-for="url in imageUrls"
+        :key="`skeleton-${url}`"
+        class="d-flex child-flex"
+        v-bind="columnProps"
       >
-        <v-card>
-          <v-img
-            :src="currentImage"
-            :aspect-ratio="4 / 5"
-            class="bg-grey-lighten-2"
-            cover
+        <v-skeleton-loader class="rounded-md" color="surface" type="image" />
+      </v-col>
+    </v-row>
+    <v-row v-else-if="imageUrls.length">
+      <v-col
+        v-for="(url, index) in imageUrls"
+        :key="url"
+        class="d-flex child-flex"
+        v-bind="columnProps"
+      >
+        <div class="image-tile">
+          <button
+            type="button"
+            class="image-tile__preview"
+            :aria-label="`Preview image ${index + 1}`"
+            @click="viewImage(url)"
           >
-            <v-container class="d-flex justify-end">
-              <IconButton
-                size="x-small"
-                color="success"
-                icon="mdi-download"
-                class="mr-1"
-                variant="elevated"
-                @click="handleImageDownload(currentImage)"
-              />
-              <IconButton
-                size="x-small"
-                color="error"
-                icon="mdi-close"
-                variant="elevated"
-                @click="isModalOpen = false"
-              /> </v-container
-          ></v-img>
-        </v-card>
-      </v-dialog>
-    </template>
+            <v-img
+              :src="displayUrl(url)"
+              :alt="`Image ${index + 1}`"
+              aspect-ratio="4/5"
+              cover
+              class="rounded-md"
+            />
+          </button>
+          <v-btn
+            block
+            size="small"
+            variant="tonal"
+            class="mt-2"
+            :prepend-icon="icons.assets.download"
+            @click="handleImageDownload(url)"
+          >
+            Download
+          </v-btn>
+        </div>
+      </v-col>
+    </v-row>
+    <p v-else class="text-body-2 text-medium-emphasis mb-0">No images available</p>
 
-    <template v-slot:noContent v-else>
-      <p>No images available</p>
-    </template>
-  </MediaLayout>
+    <v-dialog
+      v-model="isModalOpen"
+      max-width="90vw"
+      transition="dialog-bottom-transition"
+    >
+      <div class="image-preview">
+        <img :src="currentImage" alt="Image preview" class="image-preview__img" />
+        <div class="image-preview__actions">
+          <IconButton
+            size="x-small"
+            color="success"
+            icon="mdi-download"
+            variant="elevated"
+            @click="handleImageDownload(currentImage)"
+          />
+          <IconButton
+            size="x-small"
+            color="error"
+            icon="mdi-close"
+            variant="elevated"
+            @click="isModalOpen = false"
+          />
+        </div>
+      </div>
+    </v-dialog>
+  </AssetSection>
 </template>
 
 <script setup>
-import { computed, ref } from "vue";
-import { useDisplay } from "vuetify";
+import { computed, inject, ref } from "vue";
 import { useImageDownloads } from "../../composables/useImageDownloads.js";
 import { useAssetDownloadAnalytics } from "../../composables/useAssetDownloadAnalytics";
-import SecondaryButton from "@/components/primitives/buttons/SecondaryButton.vue";
-import AssetCard from "@/components/primitives/cards/AssetCard.vue";
-import CategoryHeader from "@/components/primitives/headers/CategoryHeader.vue";
-import MediaLayout from "@/components/containers/media/mediaLayout.vue";
+import AssetSection from "@/pages/asset/components/AssetSection.vue";
 import IconButton from "@/components/primitives/buttons/IconButton.vue";
 import { useAssetRerender } from "@/pages/asset/assets/errors/composables/useRerender";
 import PrimaryButton from "@/components/primitives/buttons/PrimaryButton.vue";
@@ -117,33 +100,27 @@ const props = defineProps({
     type: Array,
     required: true,
   },
-  isSingleImage: {
-    type: Boolean,
-    default: false,
-  },
   asset: {
     type: Object,
     required: true,
   },
 });
 
-// Using Vuetify's useDisplay composable
-const { height, width } = useDisplay();
+const icons = inject("icons");
 
-// Compute max-width and max-height based on screen size and aspect ratio
-const dialogMaxWidth = computed(() => {
-  const maxHeight = height.value * 0.9; // 90% of screen height
-  const maxWidth = (maxHeight / 5) * 4; // maintain 4:5 aspect ratio
-  return Math.min(maxWidth, width.value * 0.9) + "px"; // Ensure it's not wider than 90% of screen width
-});
+const isSingleImage = computed(() => props.imageUrls.length === 1);
+
+const columnProps = computed(() =>
+  isSingleImage.value
+    ? { cols: 12, sm: 6, md: 4 }
+    : { cols: 6, sm: 4, md: 3 }
+);
 
 // Using the composable
 const {
   isModalOpen,
   currentImage,
-  isBulkDownloading,
   downloadImage,
-  handleBulkDownload: bulkDownloadImages,
   viewImage,
 } = useImageDownloads();
 const { buildDownloadContext } = useAssetDownloadAnalytics();
@@ -153,10 +130,6 @@ const downloadContext = computed(() =>
 
 function handleImageDownload(url) {
   downloadImage(url, downloadContext.value);
-}
-
-function handleBulkDownload(urls) {
-  bulkDownloadImages(urls, downloadContext.value);
 }
 
 const mediaVersion = ref(0);
@@ -176,3 +149,48 @@ function displayUrl(url) {
   return `${value}${joiner}v=${mediaVersion.value}`;
 }
 </script>
+
+<style scoped>
+.image-tile {
+  width: 100%;
+}
+
+.image-tile__preview {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+  border-radius: 8px;
+}
+
+.image-tile__preview:focus-visible {
+  outline: 2px solid rgb(var(--v-theme-primary));
+  outline-offset: 2px;
+}
+
+.image-preview {
+  position: relative;
+  width: fit-content;
+  max-width: 90vw;
+  margin: 0 auto;
+}
+
+.image-preview__img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 90vw;
+  max-height: 90vh;
+  border-radius: 8px;
+}
+
+.image-preview__actions {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  gap: 4px;
+}
+</style>

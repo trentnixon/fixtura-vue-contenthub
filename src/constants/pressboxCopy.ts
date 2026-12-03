@@ -51,18 +51,17 @@ export const PRESSBOX_COPY = {
   },
   cta: {
     generateWriteup: "Generate writeup",
-    requestReview: "Request a Review",
-    sendToPressBox: "Send to Press Box",
+    rewriteArticle: "Rewrite article",
     writing: "Writing…",
     pending: "Pending…",
     processing: "Processing…",
   },
   empty: {
-    headline: "Send it to the Press Box",
-    weekendDescription:
-      "Our AI validates your fixture data and writes a professional match report you can copy and share.",
+    headline: "Press Box",
     weekendSubhead:
       "Edit, update, and create professional cricket writeups instantly.",
+    weekendDescription:
+      "Our AI validates your fixture data and writes a professional match report you can copy and share.",
     ladderHeadline: "Ladder summaries from the Press Box",
     ladderSubhead: "Our AI analyzes league standings.",
     ladderDescription:
@@ -247,10 +246,10 @@ export function getPressboxButtonText(
   }
 
   if (phase === "articleWritten") {
-    return PRESSBOX_COPY.cta.requestReview;
+    return PRESSBOX_COPY.cta.rewriteArticle;
   }
 
-  return PRESSBOX_COPY.cta.sendToPressBox;
+  return PRESSBOX_COPY.cta.generateWriteup;
 }
 
 export function getTop5EmptyStateCopy(assetType: string): {

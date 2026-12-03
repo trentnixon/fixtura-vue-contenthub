@@ -1,79 +1,90 @@
 <template>
-  <HeaderSection />
-  <!-- Conditional renders for loading and error states -->
-  <LoadingSpinner v-if="isLoading" type="table" />
-  <ErrorMessage v-else-if="hasError" :message="hasError" />
-  <div v-else>
-    <!-- Dynamically load the controller for the asset -->
-    <AssetController />
-  </div>
+  <v-container fluid class="pa-0 asset-page">
+    <v-row class="mx-0" align="start">
+      <v-col cols="12" class="pb-0">
+        <HeaderSection />
+        <v-divider v-show="!showPageLoading" class="my-4" />
+      </v-col>
+    </v-row>
+
+    <v-row v-if="showPageLoading" class="mx-0" align="start" aria-busy="true">
+      <v-col cols="12" md="3" class="d-none d-md-block">
+        <v-skeleton-loader class="rounded-md border" type="list-item@3" />
+      </v-col>
+      <v-col cols="12" md="9">
+        <v-skeleton-loader class="rounded-md border" type="image, article" />
+      </v-col>
+    </v-row>
+
+    <AssetController v-else-if="!error" />
+  </v-container>
 </template>
 
 <script setup>
-import { ref, onMounted, computed, watch } from "vue";
+import { onMounted, ref, watch } from "vue";
 import { useRoute } from "vue-router";
+import { storeToRefs } from "pinia";
 import HeaderSection from "@/pages/asset/components/HeaderSection.vue";
-import LoadingSpinner from "@/components/UI/LoadingSpinner.vue";
-import ErrorMessage from "@/components/UI/ErrorMessage.vue";
 import AssetController from "@/pages/asset/components/AssetController.vue";
-import { useRendersStore } from "@/store/renders"; // Import the Pinia store
-import { useAccountData } from "@/pages/account/composables/useAccountData"; // Import the composable
+import { useRendersStore } from "@/store/renders";
+import { clearSelectedFixturaAsset } from "@/store/renders/actions";
+import { useAccountData } from "@/pages/account/composables/useAccountData";
+import { useAssetPageLoading } from "@/pages/asset/composables/useAssetPageLoading";
 
-// Initialize the Pinia store and composables
+const {
+  showPageLoading,
+  beginAssetPageLoad,
+  endAssetPageLoad,
+  isCurrentAssetPageLoad,
+} = useAssetPageLoading();
 const rendersStore = useRendersStore();
+const { error } = storeToRefs(rendersStore);
 const { fetchAccountById } = useAccountData();
 
-// Route parameters to be used for fetching data
 const route = useRoute();
-
-// Reactive route parameters
 const accountId = ref(Number(route.params.accountid));
 const renderId = ref(Number(route.params.renderid));
 const groupingCategory = ref(
-  decodeURIComponent(String(route.params.groupingcategory))
+  decodeURIComponent(String(route.params.groupingcategory || ""))
 );
-const assetType = ref(route.params.asset);
+const assetType = ref(String(route.params.asset || ""));
 
-// Watch for route changes and update reactive values
+async function fetchData() {
+  const requestId = beginAssetPageLoad();
+  const aid = accountId.value;
+  const rid = renderId.value;
+  const category = groupingCategory.value;
+  const asset = assetType.value;
+
+  clearSelectedFixturaAsset();
+
+  try {
+    await fetchAccountById(aid);
+    if (!isCurrentAssetPageLoad(requestId)) return;
+    await rendersStore.fetchFixturaRenderById(aid, rid);
+    if (!isCurrentAssetPageLoad(requestId)) return;
+    await rendersStore.fetchGroupingDetails(aid, rid, category);
+    if (!isCurrentAssetPageLoad(requestId)) return;
+    await rendersStore.fetchAssetsByRenderAction(aid, rid, category, asset);
+  } finally {
+    endAssetPageLoad(requestId);
+  }
+}
+
+onMounted(() => {
+  fetchData();
+});
+
 watch(
   () => route.params,
   (newParams) => {
     accountId.value = Number(newParams.accountid);
     renderId.value = Number(newParams.renderid);
     groupingCategory.value = decodeURIComponent(
-      String(newParams.groupingcategory)
+      String(newParams.groupingcategory || "")
     );
-    assetType.value = newParams.asset;
-    fetchData(); // Refetch data when route changes
+    assetType.value = String(newParams.asset || "");
+    fetchData();
   }
 );
-
-// Computed properties for loading and error states
-const isLoading = computed(() => rendersStore.loading);
-const hasError = computed(() => rendersStore.error);
-
-// Function to fetch all required data
-async function fetchData() {
-  // Fetch account and render data
-  await fetchAccountById(accountId.value);
-  await rendersStore.fetchFixturaRenderById(accountId.value, renderId.value);
-  await rendersStore.fetchGroupingDetails(
-    accountId.value,
-    renderId.value,
-    groupingCategory.value
-  );
-
-  // Fetch assets data
-  await rendersStore.fetchAssetsByRenderAction(
-    Number(accountId.value), // Ensure the values are numbers if needed
-    Number(renderId.value),
-    groupingCategory.value,
-    assetType.value
-  );
-}
-
-// Fetch data on component mount
-onMounted(() => {
-  fetchData();
-});
 </script>

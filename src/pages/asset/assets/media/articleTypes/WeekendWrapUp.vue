@@ -135,83 +135,6 @@
 
     <!-- Article View (default) -->
     <div v-else>
-      <div class="mb-4 d-flex align-center flex-wrap">
-        <!-- Locked state: Show lock icon and label -->
-        <template v-if="isLocked">
-          <v-icon color="warning" size="small">mdi-lock</v-icon>
-          <span class="text-caption ml-2">{{
-            PRESSBOX_COPY.locked.label
-          }}</span>
-        </template>
-
-        <!-- Normal state: Show buttons -->
-        <template v-else>
-          <div
-            class="d-flex align-center justify-space-between w-100"
-            style="gap: 8px"
-          >
-            <IconButton
-              icon="mdi-file-document-edit"
-              :tooltip="rewriteDisabledTooltip || buttonText"
-              size="small"
-              color="primary"
-              :loading="isPending"
-              :disabled="
-                isPending ||
-                (articlePhase === 'articleWritten' && !canRequestReview)
-              "
-              @click="showConfirmationDialog = true"
-            />
-            <div class="d-flex align-center ms-auto" style="gap: 8px">
-              <!-- Additional buttons shown when article is written -->
-              <template v-if="showAdditionalButtons">
-                <v-tooltip v-if="hasContext" location="top">
-                  <template v-slot:activator="{ props }">
-                    <v-chip
-                      v-bind="props"
-                      color="orange"
-                      size="small"
-                      variant="tonal"
-                    >
-                      <v-icon start size="x-small">mdi-check-circle</v-icon>
-                      Context
-                    </v-chip>
-                  </template>
-                  <span>{{ PRESSBOX_COPY.context.addedTooltip }}</span>
-                </v-tooltip>
-                <IconButton
-                  icon="mdi-text-box-plus"
-                  tooltip="Add Context"
-                  size="small"
-                  color="success"
-                  :loading="isPending"
-                  :disabled="isPending"
-                  @click="onAddContext"
-                />
-                <IconButton
-                  icon="mdi-pencil-box"
-                  tooltip="Edit Fixtures"
-                  size="small"
-                  color="success"
-                  :loading="isPending"
-                  :disabled="isPending"
-                  @click="onMakeEditToFixture"
-                />
-              </template>
-            </div>
-          </div>
-        </template>
-
-        <div
-          v-if="
-            requestError && articleStatus !== 'failed' && !isPollingTimedOut
-          "
-          class="ml-3 text-error"
-        >
-          {{ requestError }}
-        </div>
-      </div>
-
       <!-- Confirmation Dialog -->
       <PressboxConfirmationModal
         v-model="showConfirmationDialog"
@@ -295,12 +218,27 @@
         @check-status="void checkGenerationStatus()"
         @keep-waiting="keepWaitingForGeneration()"
       />
+      <PressboxActionBar
+        :button-text="buttonText"
+        :rewrite-tooltip="rewriteDisabledTooltip"
+        :rewrite-disabled="isPending || (articlePhase === 'articleWritten' && !canRequestReview)"
+        :is-pending="isPending"
+        :is-locked="isLocked"
+        :show-additional-buttons="showAdditionalButtons"
+        :has-context="hasContext"
+        :error-message="requestError && articleStatus !== 'failed' && !isPollingTimedOut ? requestError : ''"
+        @request="showConfirmationDialog = true"
+        @add-context="onAddContext"
+        :show-edit-fixtures="true"
+        @edit-fixtures="onMakeEditToFixture"
+      />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import PressboxActionBar from "./_components/PressboxActionBar.vue";
+import { computed, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import { refreshFullAiArticle } from "@/store/aiArticles/actions";
 import { useArticleFeedback } from "@/composables/aiArticles/useArticleFeedback";

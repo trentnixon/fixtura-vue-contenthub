@@ -37,9 +37,9 @@ import { useRoute } from "vue-router";
 import { useAiArticlesStore } from "@/store/aiArticles";
 import { usePrivateAiArticleState } from "@/store/aiArticles/private";
 
-import Weekendsinglegameresult from "@/pages/asset/assets/WeekendSingleGameResult.vue";
 import Rosterposter from "@/pages/asset/assets/RosterPoster.vue";
 import AssetDefaultView from "@/pages/asset/assets/AssetDefaultView.vue";
+import { toPascalCaseCompositionId } from "@/constants/cricketAssetBundleSections";
 //import PrimaryButton from "@/components/primitives/buttons/PrimaryButton.vue";
 
 //const icons = inject("icons");
@@ -51,18 +51,14 @@ const route = useRoute();
 const aiArticlesStore = useAiArticlesStore();
 const aiArticlePrivateStore = usePrivateAiArticleState();
 
-function toPascalCase(str) {
-  return str
-    .replace(/(^|_|-|\s)+(\w)/g, (_, __, c) => c.toUpperCase())
-    .replace(/^(\w)/, (c) => c.toUpperCase());
-}
-
-const assetType = ref(toPascalCase(route.params.asset));
+const assetType = ref(
+  toPascalCaseCompositionId(String(route.params.asset || ""))
+);
 
 watch(
   () => route.params.asset,
   (newAsset) => {
-    assetType.value = toPascalCase(newAsset);
+    assetType.value = toPascalCaseCompositionId(String(newAsset || ""));
   }
 );
 
@@ -196,7 +192,7 @@ const assetComponent = computed(() => {
     case "CricketTeamOfTheWeek":
       return AssetDefaultView;
     case "CricketResultSingle":
-      return Weekendsinglegameresult;
+      return AssetDefaultView;
     case "CricketRoster":
       return Rosterposter;
     default:

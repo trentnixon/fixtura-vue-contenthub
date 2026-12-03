@@ -1,4 +1,4 @@
-import { computed } from "vue";
+import { computed, unref, type MaybeRef } from "vue";
 
 interface Asset {
   hasBeenProcessed: boolean;
@@ -6,23 +6,23 @@ interface Asset {
   forceRerender: boolean;
 }
 
-export function useAssetState(asset: Asset) {
+export function useAssetState(asset: MaybeRef<Asset | null | undefined>) {
   const assetState = computed(() => {
-    if (!asset) return "unknown";
+    const current = unref(asset);
+    if (!current) return "unknown";
 
-    if (asset.hasError && asset.forceRerender) {
-      return "rerenderFailed"; // The user tried to rerender, but it failed.
-    } else if (!asset.hasBeenProcessed && asset.forceRerender) {
-      return "rerendering"; // The asset is in the process of being rerendered.
-    } else if (asset.hasError && !asset.forceRerender) {
-      return "initialError"; // The asset encountered an error but hasn't been rerendered.
-    } else if (asset.hasBeenProcessed && !asset.hasError) {
-      return "processed"; // The asset has been successfully processed.
-    } else if (!asset.hasBeenProcessed && !asset.hasError) {
-      return "unprocessed"; // The asset has been successfully processed.
-    } else {
-      return "unknown";
+    if (current.hasError && current.forceRerender) {
+      return "rerenderFailed";
+    } else if (!current.hasBeenProcessed && current.forceRerender) {
+      return "rerendering";
+    } else if (current.hasError && !current.forceRerender) {
+      return "initialError";
+    } else if (current.hasBeenProcessed && !current.hasError) {
+      return "processed";
+    } else if (!current.hasBeenProcessed && !current.hasError) {
+      return "unprocessed";
     }
+    return "unknown";
   });
 
   return {

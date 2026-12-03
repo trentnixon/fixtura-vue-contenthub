@@ -1,17 +1,13 @@
 <template>
   <div :id="copyID" class="pa-4 text-body">
-    <div class="article-subtitle">
+    <h4 class="article-title">{{ title }}</h4>
+    <p class="article-subtitle">{{ subtitle }}</p>
+    <h5 class="article-subtitle">
       {{ team1 }} {{ score1 }} vs {{ team2 }} {{ score2 }}
-    </div>
-    <div class="article-title">{{ title }}</div>
-    <div class="article-subtitle">{{ subtitle }}</div>
-
-    <div class="article-body">{{ articleBody }}</div>
-    <div class="article-body">{{ highlights }}</div>
-
-    <!-- Match Information -->
-
-    <div class="article-body">Winner: {{ winner }}</div>
+    </h5>
+    <p class="article-body">{{ articleBody }}</p>
+    <p class="article-body">{{ highlights }}</p>
+    <p class="article-body">Winner: {{ winner }}</p>
   </div>
 </template>
 

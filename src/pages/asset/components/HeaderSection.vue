@@ -1,124 +1,176 @@
 <template>
-  <v-row>
-    <v-col cols="12" sm="8">
-      <MainHeader
-        :title="getDisplayName(toPascalCase(asset))"
-        :subtitle="`Render ${renderId}`"
-      />
-    </v-col>
-
-    <!-- Edit button temporarily disabled -->
-    <v-col
-      class="d-flex justify-end"
-      cols="12"
-      sm="4"
-      v-if="!$vuetify.display.xs"
-    >
-      <div
-        class="d-flex justify-end my-4"
-        v-if="
-          asset !== 'CricketRoster' &&
-          asset !== 'CricketResultSingle' &&
-          !isBetaFeature
-        "
+  <v-sheet
+    class="asset-hero-card rounded-md pa-3 mb-0"
+    elevation="0"
+    tag="header"
+  >
+    <template v-if="showPageLoading">
+      <v-skeleton-loader type="text" class="mb-2" />
+      <span class="sr-only">{{ loadingStateMessage }}</span>
+      <p
+        class="text-body-2 text-medium-emphasis mb-0"
+        aria-live="polite"
+        aria-busy="true"
       >
-        <PrimaryButton
-          color="success"
-          label="Edit"
-          @click="navigateToEdit()"
-          :icon="icons.ui.edit"
-          size="small"
-        />
-      </div>
-    </v-col>
-  </v-row>
+        {{ loadingStateMessage }}
+      </p>
+    </template>
 
-  <!-- Beta Banner for Beta Features -->
-  <BetaBanner :show="isBetaFeature" :messages="betaMessages" />
+    <template v-else>
+      <div class="d-flex flex-wrap align-center justify-space-between ga-2">
+        <nav
+          class="asset-hero d-flex flex-wrap align-center ga-2"
+          aria-label="Asset context"
+        >
+          <router-link
+            :to="groupingLink"
+            class="asset-hero-link d-inline-flex align-center ga-1 text-primary font-weight-medium text-body-2"
+          >
+            <v-icon :icon="icons.chevronLeft" size="small" aria-hidden="true" />
+            Back to {{ bundleLabel }}
+          </router-link>
+          <span class="text-medium-emphasis" aria-hidden="true">·</span>
+          <span
+            class="d-inline-flex align-center ga-1 text-body-2 font-weight-medium"
+          >
+            <v-icon
+              :icon="sportIcon"
+              color="accent"
+              size="small"
+              :aria-label="sport"
+            />
+            {{ assetLabel }}
+          </span>
+          <template v-if="renderDate">
+            <span class="text-medium-emphasis" aria-hidden="true">·</span>
+            <span class="text-body-2 text-medium-emphasis">{{ renderDate }}</span>
+          </template>
+        </nav>
+      </div>
+
+      <v-alert
+        v-if="showHeroError"
+        class="mt-3 mb-0"
+        type="error"
+        variant="tonal"
+        density="compact"
+        :text="heroErrorMessage"
+      />
+
+    </template>
+  </v-sheet>
+
 </template>
+
 <script setup>
-// vue
-import { useRoute, useRouter } from "vue-router";
-import { ref, watch, inject, computed } from "vue";
-// composables
-//import { useRenderData } from "@/pages/render/composables/useRenderData";
-// Components
-import MainHeader from "@/components/primitives/headers/MainHeader.vue";
-import PrimaryButton from "@/components/primitives/buttons/PrimaryButton.vue";
-import BetaBanner from "./BetaBanner.vue";
+import { computed, inject, ref, watch } from "vue";
+import { useRoute } from "vue-router";
+
 import { useGlobalComposable } from "@/utils/useGlobalComposable";
+import { useRenderData } from "@/pages/render/composables/useRenderData";
+import { useAssetPageLoading } from "@/pages/asset/composables/useAssetPageLoading";
+import { toPascalCaseCompositionId } from "@/constants/cricketAssetBundleSections";
+
 const icons = inject("icons");
-const router = useRouter();
 const route = useRoute();
-const asset = ref(route.params.asset);
-//const groupingCategory = ref(route.params.groupingcategory);
-//const accountid = ref(Number(route.params.accountid));
+
+const accountId = ref(Number(route.params.accountid));
 const renderId = ref(Number(route.params.renderid));
-//const sport = ref(route.params.sport);
-//const { getRenderTime } = useRenderData();
+const sport = ref(String(route.params.sport || ""));
+const groupingCategory = ref(
+  decodeURIComponent(String(route.params.groupingcategory || ""))
+);
+const asset = ref(String(route.params.asset || ""));
 
 const { getDisplayName } = useGlobalComposable();
+const { getRenderDate } = useRenderData();
+const { showPageLoading, error } = useAssetPageLoading();
+
+function formatGroupingLabel(raw) {
+  const trimmed = String(raw || "").trim();
+  if (!trimmed) return "Category";
+  return trimmed
+    .split(/\s+/)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+    .join(" ");
+}
+
+const pascalAsset = computed(() => toPascalCaseCompositionId(asset.value));
+
+const assetLabel = computed(() => getDisplayName(pascalAsset.value));
+
+const bundleLabel = computed(
+  () => `${formatGroupingLabel(groupingCategory.value)} bundle`
+);
+
+const renderDate = computed(() => getRenderDate.value?.trim() || "");
+
+const groupingLink = computed(() => {
+  const encodedCategory = encodeURIComponent(groupingCategory.value).replace(
+    /\//g,
+    "%2F"
+  );
+  return `/${accountId.value}/${sport.value}/${renderId.value}/${encodedCategory}/`;
+});
+
+const sportIcon = computed(() => {
+  const key = sport.value.trim().toLowerCase();
+  if (key === "cricket") return icons.categories.batting;
+  return icons.categories.results;
+});
+
+
+const loadingStateMessage = computed(
+  () => `Loading ${assetLabel.value || "asset"}…`
+);
+
+const showHeroError = computed(
+  () => !showPageLoading.value && Boolean(error.value)
+);
+
+const heroErrorMessage = computed(() => {
+  const message =
+    typeof error.value === "string" ? error.value.trim() : "";
+  if (message) return message;
+  return `We couldn’t load ${assetLabel.value}. Try again or return to the bundle.`;
+});
 
 watch(
   () => route.params,
   (newParams) => {
-    asset.value = newParams.asset;
+    accountId.value = Number(newParams.accountid);
+    renderId.value = Number(newParams.renderid);
+    sport.value = String(newParams.sport || "");
+    groupingCategory.value = decodeURIComponent(
+      String(newParams.groupingcategory || "")
+    );
+    asset.value = String(newParams.asset || "");
   }
 );
-
-function toPascalCase(str) {
-  return str
-    .replace(/(^|_|-|\s)+(\w)/g, (_, __, c) => c.toUpperCase())
-    .replace(/^(\w)/, (c) => c.toUpperCase());
-}
-
-// Check if current asset is a beta feature
-const isBetaFeature = computed(() => {
-  const pascalAsset = toPascalCase(asset.value);
-  return (
-    pascalAsset === "CricketBattingPerformances" ||
-    pascalAsset === "CricketBowlingPerformances"
-  );
-});
-
-// Get beta messages based on asset type
-const betaMessages = computed(() => {
-  const pascalAsset = toPascalCase(asset.value);
-  const featureName = getDisplayName(pascalAsset);
-
-  if (
-    pascalAsset === "CricketBattingPerformances" ||
-    pascalAsset === "CricketBowlingPerformances"
-  ) {
-    return [
-      `${featureName} is currently in testing, and we would love some feedback.`,
-      `If you have any issues or would like a change to ${featureName}, please let us know.`,
-    ];
-  }
-
-  return [
-    "This feature is currently in testing, and we would love some feedback.",
-    "If you have any issues or would like a change, please let us know.",
-  ];
-});
-
-function navigateToEdit() {
-  console.log("Navigating with params:", {
-    accountid: route.params.accountid,
-    sport: route.params.sport,
-    renderid: route.params.renderid,
-    groupingcategory: route.params.groupingcategory,
-    asset: route.params.asset,
-  });
-  router.push({
-    name: "processEdit",
-    query: {
-      accountid: route.params.accountid,
-      sport: route.params.sport,
-      renderid: route.params.renderid,
-      groupingcategory: route.params.groupingcategory,
-      asset: route.params.asset,
-    },
-  });
-}
 </script>
+
+<style scoped>
+.asset-hero-card {
+  background-color: rgba(var(--v-theme-accent), 0.05);
+}
+
+.asset-hero-link {
+  text-decoration: none;
+}
+
+.asset-hero-link:hover {
+  text-decoration: underline;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+</style>

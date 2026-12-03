@@ -79,9 +79,6 @@
       :headline="PRESSBOX_COPY.empty.headline"
       :subhead="PRESSBOX_COPY.empty.weekendSubhead"
       :description="PRESSBOX_COPY.empty.weekendDescription"
-      :is-requesting="isRequesting"
-      :is-locked="isLocked"
-      @request-writeup="$emit('request-writeup')"
     >
       <DataValidity_weekendresults
         :articles="articles"

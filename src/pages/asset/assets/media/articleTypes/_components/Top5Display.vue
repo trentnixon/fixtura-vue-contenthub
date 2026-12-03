@@ -81,9 +81,6 @@
       :headline="headlineText"
       :subhead="subheadText"
       :description="descriptionText"
-      :is-requesting="isRequesting"
-      :is-locked="isLocked"
-      @request-writeup="$emit('request-writeup')"
     />
   </div>
 </template>

@@ -1,80 +1,37 @@
 <template>
-  <MediaLayout>
-    <!-- Named slot for the header -->
-    <template v-slot:header>
-      <CategoryHeader
-        :title="PRESSBOX_COPY.panel.title"
-        :icon="PRESSBOX_COPY.panel.icon"
+  <AssetSection>
+    <div v-if="articlesArray.length > 0 && isLegacy">
+      <div class="text-center pa-8">
+        <v-icon color="warning" size="64" class="mb-6">mdi-alert</v-icon>
+        <p class="text-h6 font-weight-bold mb-3">
+          {{ PRESSBOX_COPY.legacy.title }}
+        </p>
+        <p class="article-body mb-4">{{ PRESSBOX_COPY.legacy.body }}</p>
+      </div>
+    </div>
+
+    <div v-else-if="articlesArray.length > 0 && !isLegacy">
+      <component
+        :is="assetComponent"
+        :articles="articlesArray"
+        :copyID="copyId"
+        ref="articleComponent"
+        :accountId="route.params.accountid"
+        :renderId="route.params.renderid"
       />
-      <v-spacer></v-spacer>
-      <!-- <v-btn color="primary" @click="navigateToEdit()"> Edit Writeup </v-btn> -->
-      <!-- Copy Button in the Header - Only show when there's a valid article -->
-      <SecondaryButton
-        v-if="hasValidArticle"
-        color="accent"
-        :icon="copyIcon"
-        label="Copy"
-        @click="handleCopy"
-        :loading="copyLoading"
-        size="small"
-      />
-    </template>
+    </div>
 
-    <!-- Conditionally rendering named slots -->
-    <!-- Loading State -->
-    <template v-slot:loading v-if="loading">
-      <v-progress-linear
-        indeterminate
-        color="primary"
-        class="mt-4"
-      ></v-progress-linear>
-      <p class="mt-2">{{ PRESSBOX_COPY.panel.loading }}</p>
-    </template>
-
-    <!-- Legacy Article Check - Show BEFORE routing to article type components -->
-    <template v-slot:body v-else-if="articlesArray.length > 0 && isLegacy">
-      <v-sheet class="overflow-y-auto" :max-height="maxHeight">
-        <div class="text-center pa-8">
-          <v-icon color="warning" size="64" class="mb-6">mdi-alert</v-icon>
-          <p class="text-h6 font-weight-bold mb-3">
-            {{ PRESSBOX_COPY.legacy.title }}
-          </p>
-          <p class="article-body mb-4">{{ PRESSBOX_COPY.legacy.body }}</p>
-        </div>
-      </v-sheet>
-    </template>
-
-    <!-- Body Slot - Show article type components only if NOT legacy -->
-    <template v-slot:body v-else-if="articlesArray.length > 0 && !isLegacy">
-      <!-- Assign a ref to the child component -->
-      <v-sheet class="overflow-y-auto" :max-height="maxHeight">
-        <component
-          :is="assetComponent"
-          :articles="articlesArray"
-          :copyID="generateCopyID()"
-          ref="articleComponent"
-          :accountId="route.params.accountid"
-          :renderId="route.params.renderid"
-        />
-      </v-sheet>
-    </template>
-
-    <!-- No Content Slot -->
-    <template v-slot:noContent v-else>
-      <v-alert type="info" class="mt-4">
-        {{ PRESSBOX_COPY.panel.disabled }}
-      </v-alert>
-    </template>
-  </MediaLayout>
+    <v-alert v-else type="info" variant="tonal" class="mb-0">
+      {{ PRESSBOX_COPY.panel.disabled }}
+    </v-alert>
+  </AssetSection>
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
-import { useDisplay } from "vuetify";
+import { computed, onUnmounted, ref, watch } from "vue";
 
-import MediaLayout from "@/components/containers/media/mediaLayout.vue";
-import CategoryHeader from "@/components/primitives/headers/CategoryHeader.vue";
-import SecondaryButton from "@/components/primitives/buttons/SecondaryButton.vue";
+import AssetSection from "@/pages/asset/components/AssetSection.vue";
+import { useAssetCopyRequest } from "@/pages/asset/composables/useAssetCopyRequest";
 /* Import additional article components as needed */
 import Top5Listicle from "./articleTypes/Top5Listicle.vue";
 import LadderSummary from "./articleTypes/LadderSummary.vue";
@@ -97,10 +54,13 @@ const props = defineProps({
 });
 
 const assetType = ref(route.params.asset);
-const { name } = useDisplay();
-const loading = ref(true);
 
-// Normalize articles to array format
+watch(
+  () => route.params.asset,
+  (asset) => {
+    assetType.value = asset;
+  }
+);
 const articlesArray = computed<FlattenedArticle[]>(() => {
   if (Array.isArray(props.articles)) {
     // Handle CricketResults which might be nested array
@@ -203,9 +163,8 @@ const hasValidArticle = computed(() => {
   });
 });
 
-// Copy button state
-const copyIcon = ref("mdi-content-copy");
-const copyLoading = ref(false);
+// Copy is requested from the sidebar rail; status and availability are shared with it
+const { copyRequest, copyStatus, canCopyArticle } = useAssetCopyRequest();
 
 // Reference to the child component
 const articleComponent = ref<any>(null);
@@ -235,68 +194,45 @@ const assetComponent = computed(() => {
 const generateCopyID = () => {
   return `copy_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
 };
-
-// Watch for changes in the articles prop and update the loading state
-watch(
-  () => props.articles,
-  () => {
-    loading.value = false;
-  },
-  { immediate: true }
-);
+const copyId = generateCopyID();
 
 // Handle copy action
 async function handleCopy() {
   if (
-    articleComponent.value &&
-    typeof articleComponent.value.copyArticle === "function"
+    !articleComponent.value ||
+    typeof articleComponent.value.copyArticle !== "function"
   ) {
-    try {
-      copyLoading.value = true;
-      copyIcon.value = "mdi-loading"; // Optional: Change icon to indicate loading
-
-      await articleComponent.value.copyArticle();
-
-      // Show success icon
-      copyIcon.value = "mdi-check";
-      // Reset to copy icon after 1 second
-      setTimeout(() => {
-        copyIcon.value = "mdi-content-copy";
-        copyLoading.value = false;
-      }, 1000);
-    } catch (err) {
-      console.error("Failed to copy article:", err);
-      // Reset to copy icon on error
-      copyIcon.value = "mdi-content-copy";
-      copyLoading.value = false;
-      // Optionally show error message to user
-    }
-  } else {
     console.warn("Copy function is not available on the child component.");
+    return;
+  }
+
+  try {
+    copyStatus.value = "loading";
+    await articleComponent.value.copyArticle();
+    copyStatus.value = "done";
+    setTimeout(() => {
+      copyStatus.value = "idle";
+    }, 1000);
+  } catch (err) {
+    console.error("Failed to copy article:", err);
+    copyStatus.value = "idle";
   }
 }
 
-/* function navigateToEdit() {
-  router.push({
-    name: "editAIWriteup",
-    params: { ...route.params },
-  });
-}
- */
-const maxHeight = computed(() => {
-  switch (name.value) {
-    case "xs":
-      return "500px";
-    case "sm":
-      return "400px";
-    case "md":
-      return "450px";
-    case "lg":
-      return "580px";
-    case "xl":
-      return "700px";
-    default:
-      return "600px";
-  }
+watch(copyRequest, () => {
+  handleCopy();
+});
+
+watch(
+  hasValidArticle,
+  (valid) => {
+    canCopyArticle.value = valid;
+  },
+  { immediate: true }
+);
+
+onUnmounted(() => {
+  canCopyArticle.value = false;
+  copyStatus.value = "idle";
 });
 </script>

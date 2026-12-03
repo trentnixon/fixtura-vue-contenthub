@@ -1,11 +1,6 @@
 <template>
-  <MediaLayout>
-    <!-- Header Slot -->
-    <template v-slot:header>
-      <CategoryHeader title="VIDEO" icon="mdi-video-off" />
-      <v-spacer />
-
-      <!-- Retry Button -->
+  <AssetSection :title="sectionTitle">
+    <template #actions>
       <SecondaryButton
         v-if="canRetry"
         color="error"
@@ -15,7 +10,6 @@
         :disabled="!canRetry || isRerendering"
       />
 
-      <!-- Polling Indicator -->
       <CustomChip
         v-if="isPolling"
         label="Processing Asset"
@@ -25,8 +19,6 @@
       />
     </template>
 
-    <!-- Video Body -->
-    <template v-slot:body>
       <template v-if="isPolling">
         <!-- Polling State -->
         <v-skeleton-loader color="surface" type="card" />
@@ -60,14 +52,13 @@
         <!-- Local Error State -->
         <LocalErrorMessage v-if="rerenderError" :errorMessage="rerenderError" />
       </template>
-    </template>
-  </MediaLayout>
+  </AssetSection>
 </template>
 
 <script setup>
-import { ref } from "vue";
+import { computed, ref } from "vue";
 
-import MediaLayout from "@/components/containers/media/mediaLayout.vue";
+import AssetSection from "@/pages/asset/components/AssetSection.vue";
 import SecondaryButton from "@/components/primitives/buttons/SecondaryButton.vue";
 import ProcessingState from "./components/ProcessingState.vue";
 import SuccessMessage from "./components/SuccessMessage.vue";
@@ -82,6 +73,15 @@ const props = defineProps({
     type: Object,
     required: true,
   },
+  title: {
+    type: String,
+    default: "",
+  },
+});
+
+const sectionTitle = computed(() => {
+  if (props.title) return props.title;
+  return props.asset?.category === "IMAGE" ? "Images" : "Video";
 });
 
 // State for whether the user can retry

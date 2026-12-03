@@ -1,23 +1,23 @@
 <template>
   <!-- Asset rendering based on the state -->
   <template v-if="state === 'initialError'">
-    <HandleAssetError :asset="asset" />
+    <HandleAssetError :asset="asset" :title="sectionTitle" />
   </template>
   <template v-if="state === 'unprocessed'">
-    <HandleAssetError :asset="asset" />
+    <HandleAssetError :asset="asset" :title="sectionTitle" />
   </template>
   <template v-else-if="state === 'processed' && asset?.downloads.length > 0">
-    <AssetVideo v-if="isVideo" :videoUrls="asset.downloads[0]" :asset="asset" />
+    <AssetVideo v-if="isVideo" :videoUrls="asset.downloads" :asset="asset" />
     <AssetImageGallery v-else :imageUrls="asset.downloads" :asset="asset" />
   </template>
   <template v-else-if="state === 'rerendering'">
-    <PollingAssetState :asset="asset" />
+    <PollingAssetState :asset="asset" :title="sectionTitle" />
   </template>
   <template v-else-if="state === 'rerenderFailed'">
-    <AssetRerenderFailedState />
+    <AssetRerenderFailedState :title="sectionTitle" />
   </template>
   <template v-else-if="state === 'unknown'">
-    <UnknownErrorState />
+    <UnknownErrorState :title="sectionTitle" />
   </template>
 </template>
 
@@ -36,4 +36,5 @@ const props = defineProps({
 });
 // Determine if the asset is a video or image
 const isVideo = computed(() => props.asset?.category === "VIDEO");
+const sectionTitle = computed(() => (isVideo.value ? "Video" : "Images"));
 </script>

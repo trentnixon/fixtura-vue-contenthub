@@ -1,10 +1,6 @@
 <template>
-  <MediaLayout>
-    <!-- Header Slot -->
-    <template v-slot:header>
-      <CategoryHeader title="VIDEO" icon="mdi-video-off" />
-      <v-spacer />
-      <!-- Polling Indicator -->
+  <AssetSection :title="sectionTitle">
+    <template #actions>
       <CustomChip
         label="Processing Asset"
         :value="isPolling"
@@ -13,32 +9,35 @@
       />
     </template>
 
-    <!-- Video Body -->
-    <template v-slot:body>
-      <v-skeleton-loader color="surface" type="card" />
-    </template>
-  </MediaLayout>
+    <v-skeleton-loader color="surface" type="card" />
+  </AssetSection>
 </template>
 
 <script setup>
-import { onMounted } from "vue";
+import { computed, onMounted } from "vue";
 
-import MediaLayout from "@/components/containers/media/mediaLayout.vue";
+import AssetSection from "@/pages/asset/components/AssetSection.vue";
 import CustomChip from "@/components/primitives/chips/CustomChip.vue";
 import { useAssetRerender } from "./composables/useRerender.ts";
 
-// Define props for the asset
 const props = defineProps({
   asset: {
     type: Object,
     required: true,
   },
+  title: {
+    type: String,
+    default: "",
+  },
 });
 
-// Composable handling rerender logic
+const sectionTitle = computed(() => {
+  if (props.title) return props.title;
+  return props.asset?.category === "IMAGE" ? "Images" : "Video";
+});
+
 const { oneTimePollDownloadStatus, isPolling } = useAssetRerender();
 
-// Run the one-time poll when the component is mounted (after page refresh or navigation)
 onMounted(() => {
   oneTimePollDownloadStatus(props.asset.id);
 });

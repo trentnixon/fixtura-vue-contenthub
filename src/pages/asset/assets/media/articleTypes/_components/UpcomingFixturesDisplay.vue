@@ -67,9 +67,6 @@
       :headline="PRESSBOX_COPY.empty.upcomingHeadline"
       :subhead="PRESSBOX_COPY.empty.upcomingSubhead"
       :description="PRESSBOX_COPY.empty.upcomingDescription"
-      :is-requesting="isRequesting"
-      :is-locked="isLocked"
-      @request-writeup="$emit('request-writeup')"
     />
   </div>
 </template>

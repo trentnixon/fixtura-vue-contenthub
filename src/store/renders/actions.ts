@@ -89,6 +89,12 @@ export async function fetchGroupingDetails(
   }
 }
 
+export function clearSelectedFixturaAsset() {
+  const state = usePrivateRendersState();
+  state.selectedFixturaAsset = null;
+  state.error = null;
+}
+
 export async function fetchAssetsByRenderAction(
   userID: number,
   renderID: number,

@@ -60,9 +60,6 @@
       :headline="PRESSBOX_COPY.empty.ladderHeadline"
       :subhead="PRESSBOX_COPY.empty.ladderSubhead"
       :description="PRESSBOX_COPY.empty.ladderDescription"
-      :is-requesting="isRequesting"
-      :is-locked="isLocked"
-      @request-writeup="$emit('request-writeup')"
     />
   </div>
 </template>

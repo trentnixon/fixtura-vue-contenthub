@@ -1,8 +1,5 @@
 <template>
-  <div
-    class="w-100 bg-grey-lighten-4 pt-3 pt-sm-4 px-2 px-sm-4 pb-2 mt-4"
-    style="border-top: 1px solid rgba(0, 0, 0, 0.08)"
-  >
+  <div class="w-100 bg-grey-lighten-4 rounded-md pa-3 pa-sm-4">
     <div
       v-if="isSavingFixtures"
       class="text-caption text-grey d-flex align-center"
