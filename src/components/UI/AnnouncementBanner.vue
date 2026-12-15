@@ -3,7 +3,7 @@
     v-if="enabled && show"
     type="error"
     variant="tonal"
-    class="mx-4 mt-4 announcement-banner"
+    class="mx-4 mt-4 mb-4 announcement-banner"
     prominent
     dismissible
     @click:close="dismiss"
@@ -38,7 +38,7 @@ const props = defineProps({
 const show = ref(true);
 
 // Check localStorage to see if banner was dismissed
-const storageKey = "announcement-banner-dismissed-2026-10-12";
+const storageKey = "announcement-banner-dismissed-2026-12-15-network-outage";
 
 onMounted(() => {
   const dismissed = localStorage.getItem(storageKey);

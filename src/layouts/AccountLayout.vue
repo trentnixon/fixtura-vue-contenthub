@@ -11,6 +11,11 @@
       <v-main class="bg-surface account-layout-main">
         <div class="account-layout-body">
           <v-container>
+            <AnnouncementBanner
+              :enabled="hubAnnouncementBanner.enabled"
+              :title="hubAnnouncementBanner.title"
+              :message="hubAnnouncementBanner.message"
+            />
             <router-view />
           </v-container>
           <v-footer class="bg-default border-t-thin pa-4 mt-2">
@@ -28,6 +33,8 @@
 import { ref } from "vue";
 import TopNavigation from "@/components/navigation/TopNavigation.vue";
 import SideNavigation from "@/components/navigation/SideNavigation.vue";
+import AnnouncementBanner from "@/components/UI/AnnouncementBanner.vue";
+import { hubAnnouncementBanner } from "@/constants/hubAnnouncementBanner";
 import { useHubOrganizationAnalytics } from "@/pages/account/composables/useHubOrganizationAnalytics";
 
 const Fixtura = ref("Fixtura");
